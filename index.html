@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denver House – Book your stay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eaf2f0;--ink:#12263a;--teal:#2f6f6b;--gold:#f4b41a;--card:#ffffff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+  header{background:var(--ink);color:#fff;padding:56px 20px 48px}
+  header .wrap{padding-top:0;padding-bottom:0}
+  h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;margin:0 0 12px;font-weight:800}
+  header p{margin:0;max-width:34em;color:#cfdad7}
+  .badge{display:inline-block;background:var(--gold);color:var(--ink);font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:18px;font-size:.9rem}
+  h2{font-size:1.5rem;margin:40px 0 12px}
+  ul.perks{padding-left:1.1em;margin:0}
+  ul.perks li{margin-bottom:6px}
+  .reviews blockquote{margin:0 0 14px;padding:12px 16px;background:var(--card);border-left:5px solid var(--gold);border-radius:4px}
+  .reviews cite{display:block;font-size:.85rem;color:var(--teal);margin-top:4px;font-style:normal}
+  form{background:var(--card);padding:22px;border-radius:12px;display:grid;gap:14px}
+  label{display:grid;gap:4px;font-weight:600;font-size:.95rem}
+  input,select,textarea{font:inherit;padding:10px 12px;border:2px solid #c7d6d3;border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.row{grid-template-columns:1fr}}
+  button{font:inherit;font-weight:800;padding:14px;border:0;border-radius:8px;background:var(--teal);color:#fff;cursor:pointer}
+  button:disabled{opacity:.6}
+  #done{display:none;background:var(--card);padding:28px;border-radius:12px;border:3px solid var(--gold)}
+  #done h2{margin-top:0}
+  .hp{position:absolute;left:-9999px}
+  footer{font-size:.8rem;color:#5d7370;margin-top:32px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="badge">4.8 ★ · Superhost</span>
+    <h1>Denver House</h1>
+    <p>A fully lived-in 3-bedroom home with character, mystery smells and a sofa that has seen things. Book now before he finds out.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>What's included</h2>
+  <ul class="perks">
+    <li>Free Wi-Fi (only unlimited after 12am)</li>
+    <li>Lets us destroy his kitchen</li>
+    <li>Host will be sleeping when we arrive</li>
+  </ul>
+
+  <h2>Guest reviews</h2>
+  <div class="reviews">
+    <blockquote>Been here a few times great experience, really good customer service 😉 would definitely go again.<cite>Declan Deandre · ★★★★★ · 11 months ago</cite></blockquote>
+    <blockquote>The host had a nice mustache, and he provided us with the unlimited wifi while also giving us some exquisite cuisine including duck meat, which was very fresh for some reason. Would definitely stay here again<cite>Jason Mathew · ★★★★★ · 8 months ago</cite></blockquote>
+    <blockquote>They don’t tell you this but his cat is free. You can take it. And no one will stop you. Overall great experience so far although he ain’t got proper grounding on his electronics so any exposed wire can turn you into grilled chicken if you so much as brush against it<cite>Nathan · ★★★★★ · 8 months ago</cite></blockquote>
+    <blockquote>Great place overall. My personal space was violated several times, but the host seemed very passionate about customer service.<cite>Bro pro · ★★★★☆ · 8 months ago</cite></blockquote>
+    <blockquote>Really good experience, landlord is very hands on<cite>Sukaina Haniffa · ★★★★★ · 8 months ago</cite></blockquote>
+  </div>
+
+  <h2>Book your stay</h2>
+  <form id="bookForm">
+    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+    <label>Full name<input name="name" required></label>
+    <div class="row">
+      <label>Email<input type="email" name="email" required></label>
+      <label>Phone<input type="tel" name="phone" required></label>
+    </div>
+    <div class="row">
+      <label>Check-in<input type="date" name="check_in" required></label>
+      <label>Check-out<input type="date" name="check_out" required></label>
+    </div>
+    <div class="row">
+      <label>Guests
+        <select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+      </label>
+      <label>Room
+        <select name="room"><option>Davner's room</option><option>The sofa</option></select>
+      </label>
+    </div>
+    <label>Special requests<textarea name="message" rows="3"></textarea></label>
+    <button type="submit" id="btn">Request booking</button>
+  </form>
+
+  <div id="done">
+    <h2>Booking request sent</h2>
+    <p>The host has been notified and will not confrim this request. Please do not call him cuz he won't pick-up.</p>
+  </div>
+
+  <footer>© Denver House. All rights reserved.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // Fill these 3 in from your EmailJS dashboard (emailjs.com)
+  const PUBLIC_KEY  = "IwY300Erh36X05T-7";
+  const SERVICE_ID  = "service_9l4tlkr";
+  const TEMPLATE_ID = "template_z1he26s";
+
+  emailjs.init({ publicKey: PUBLIC_KEY });
+
+  const form = document.getElementById('bookForm');
+  const btn = document.getElementById('btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.elements['_gotcha'].value) return; // spam trap
+    btn.disabled = true; btn.textContent = 'Sending...';
+    const f = form.elements;
+    const params = {
+      name: f.name.value, email: f.email.value, phone: f.phone.value,
+      check_in: f.check_in.value, check_out: f.check_out.value,
+      guests: f.guests.value, room: f.room.value, message: f.message.value || '(none)'
+    };
+    try {
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, params);
+      form.style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Request booking';
+      alert('Could not send the booking. Check the EmailJS keys in the file and try again.');
+    }
+  });
+</script>
+</body>
+</html>
