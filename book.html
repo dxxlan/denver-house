@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book – Denver House</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><div class="wrap"><b>Denver House</b><div><a href="index.html">Home</a><a href="rooms.html">Rooms</a><a href="reviews.html">Reviews</a><a href="book.html" class=on>Book now</a></div></div></nav>
+ <section><div class="wrap"><h2 style="font-size:2.4rem">Book your stay</h2>
+<form id="bookForm"><input class="hp" name="_gotcha" tabindex="-1" autocomplete="off">
+<label>Full name<input name="name" required></label>
+<div class="row"><label>Email<input type="email" name="email" required></label><label>Phone<input type="tel" name="phone" required></label></div>
+<div class="row"><label>Check-in<input type="date" name="check_in" required></label><label>Check-out<input type="date" name="check_out" required></label></div>
+<div class="row"><label>Guests<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+<label>Room<select name="room"><option>Davner's room</option><option>The sofa</option></select></label></div>
+<label>Special requests<textarea name="message" rows="3"></textarea></label>
+<button type="submit" id="btn">Request booking</button></form>
+<div id="done"><h2>Booking request sent</h2><p>The host has been notified and will not confirm shortly. Please do not call him cuz he wont pick-up.</p></div>
+</div></section>
+<footer>© Denver House. All rights reserved.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const PUBLIC_KEY="xzn7gx42gmVqx1rWY",SERVICE_ID="service_1v79vlo",TEMPLATE_ID="template_jpxlo6s";
+emailjs.init({publicKey:PUBLIC_KEY});
+const form=document.getElementById('bookForm'),btn=document.getElementById('btn');
+form.addEventListener('submit',async e=>{e.preventDefault();
+if(form.elements._gotcha.value)return;
+btn.disabled=true;btn.textContent='Sending...';const f=form.elements;
+const p={name:f.name.value,email:f.email.value,phone:f.phone.value,check_in:f.check_in.value,check_out:f.check_out.value,guests:f.guests.value,room:f.room.value,message:f.message.value||'(none)'};
+try{await emailjs.send(SERVICE_ID,TEMPLATE_ID,p);form.style.display='none';document.getElementById('done').style.display='block'}
+catch(err){btn.disabled=false;btn.textContent='Request booking';alert('Could not send. Check the EmailJS keys in book.html.')}});
+</script></body></html>
