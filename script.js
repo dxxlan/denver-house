@@ -3,6 +3,11 @@ window.__ok=true;
 const AI_DEBUG=true; // shows a red debug line in the chat when the AI fails. Set to false when everything works.
 const AI_URL="https://davner-ai.declanwambeek123.workers.dev";
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+// Booking tracking codes: the code carries the time it was made, so track.html needs no database.
+function dhChk(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%36;return h.toString(36).toUpperCase()}
+function dhCode(type){var m=Math.floor(Date.now()/60000).toString(36).toUpperCase();return 'DH-'+type+'-'+m+'-'+dhChk(type+m)}
+function dhParse(c){var m=/^DH-([RG])-([0-9A-Z]{4,7})-([0-9A-Z])$/.exec(String(c||'').trim().toUpperCase());if(!m||dhChk(m[1]+m[2])!==m[3])return null;return {type:m[1],ts:parseInt(m[2],36)*60000}}
+function dhLog(o){try{if(typeof AI_URL!=='string'||AI_URL.indexOf('https://')!==0)return;fetch(AI_URL.replace(/\/$/,'')+'/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(function(){})}catch(e){}}
 $$('.lg img').forEach(i=>{if(i.complete&&i.naturalWidth)i.parentNode.classList.add('has')});
 // reveal on scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
@@ -25,6 +30,29 @@ if(lb){
   lb.addEventListener('click',e=>{if(e.target===lb)close()});
   addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
 }
+// Easter egg: Davner and the shorts. Triggers: type "shorts" anywhere, tap the (c) line in the footer 5 times, or say "shorts" to Davner AI.
+function shortsEgg(){
+  if($('.egg'))return;
+  var svg='<svg viewBox="0 0 360 290" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g class="bod"><circle cx="180" cy="66" r="30" fill="#0b0e1d"/><circle cx="169" cy="58" r="3.2" fill="#fff" stroke="none"/><circle cx="191" cy="58" r="3.2" fill="#fff" stroke="none"/><path d="M162 75Q172 67 180 73Q188 67 198 75Q188 82 180 78Q172 82 162 75Z" fill="#fff" stroke="none"/><path d="M168 86Q180 93 193 84" stroke-width="4"/><path d="M180 96V190"/><path class="leg1" d="M180 190L148 262"/><path class="leg2" d="M180 190L214 262"/><path d="M180 122L238 156"/><g class="arm"><path d="M180 122L118 86"/><g class="sh"><path d="M90 90H146L150 136H124L118 112L112 136H86Z" fill="#000824" stroke-width="5"/><path d="M90 98H146" stroke-width="4"/></g><circle cx="118" cy="86" r="6" fill="#fff" stroke="none"/></g></g></svg>';
+  var e=document.createElement('div');e.className='egg';
+  e.innerHTML='<div class="egg-box"><div class="egg-b"><span></span></div>'+svg+'</div>';
+  document.body.appendChild(e);
+  var sp=e.querySelector('.egg-b span'),msg='you aint getting your shorts back, Larpwin',i=0;
+  setTimeout(function(){var iv=setInterval(function(){sp.textContent=msg.slice(0,++i);if(i>=msg.length)clearInterval(iv)},38)},1500);
+  var k=function(ev){if(ev.key==='Escape')done()};
+  var done=function(){removeEventListener('keydown',k);e.classList.add('out');setTimeout(function(){e.remove()},400)};
+  e.addEventListener('click',done);addEventListener('keydown',k);setTimeout(done,12000);
+}
+(function(){
+  var buf='';
+  addEventListener('keydown',function(e){
+    var t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
+    if(!e.key||e.key.length!==1)return;
+    buf=(buf+e.key).slice(-6).toLowerCase();if(buf==='shorts')shortsEgg();
+  });
+  var f=$('footer .wrap span'),n=0,tm;
+  if(f)f.addEventListener('click',function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},2500);if(n>=5){n=0;shortsEgg()}});
+})();
 // Davner AI chat
 // Add or edit dolphin facts here:
 const DOLPHIN_FACTS=[
@@ -72,6 +100,7 @@ try{
   let lastErr='';
   const ask=async txt=>{
     lastErr='';
+    if(/\bshorts?\b/i.test(txt)){setTimeout(shortsEgg,500);return 'you aint getting your shorts back, Larpwin'}
     if(!live){setG(false);lastErr='No Worker URL found in script.js (AI_URL still says PASTE or does not start with https://).';return reply(txt)}
     try{
       const hist=st.m.filter(x=>x.t).slice(-8).map(x=>({role:x.me?'user':'model',text:x.t}));
@@ -101,3 +130,76 @@ try{
   c.querySelector('.cfab').onclick=toggle;c.querySelector('.cx').onclick=toggle;
   addEventListener('keydown',e=>{if(e.key==='Escape'&&c.classList.contains('open'))toggle()});
 }catch(e){}
+// Sitewide Login button & modal (replaces bottom Admin link)
+(function(){
+  try{
+    var nv=$('.nv');if(!nv)return;
+    var hasSession=false;try{hasSession=!!sessionStorage.getItem('dh-admin')}catch(e){}
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='nav-login'+(hasSession?' in':'');
+    btn.setAttribute('aria-label',hasSession?'Admin dashboard':'Login');
+    btn.title=hasSession?'Admin dashboard':'Login';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+    var book=nv.querySelector('.btn.sm');
+    if(book&&book.nextSibling)nv.insertBefore(btn,book.nextSibling);else nv.appendChild(btn);
+
+    var lm=document.createElement('div');
+    lm.className='lm';
+    lm.hidden=true;
+    lm.setAttribute('role','dialog');
+    lm.setAttribute('aria-modal','true');
+    lm.setAttribute('aria-label','Login');
+    lm.innerHTML='<div class="lm-card"><button class="lm-x" type="button" aria-label="Close">&times;</button><h3>Login</h3><p class="lm-sub">Sign in to access your account.</p><form id="lmForm"><label>Email<input type="text" name="email" autocomplete="username" placeholder="you@example.com" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><div class="lm-err" id="lmErr" role="alert"></div><button class="btn" type="submit" id="lmSubmit">Sign in</button></form></div>';
+    document.body.appendChild(lm);
+
+    var form=lm.querySelector('#lmForm'),err=lm.querySelector('#lmErr'),sub=lm.querySelector('#lmSubmit');
+    function openLm(){
+      form.reset();
+      err.textContent='';
+      lm.hidden=false;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){lm.classList.add('on');form.elements.email.focus()})});
+    }
+    function closeLm(){
+      lm.classList.remove('on');
+      form.reset();
+      err.textContent='';
+      setTimeout(function(){if(!lm.classList.contains('on'))lm.hidden=true},320);
+    }
+    btn.addEventListener('click',function(){
+      var cur='';try{cur=sessionStorage.getItem('dh-admin')||''}catch(e){}
+      if(cur){location.href='admin.html';return}
+      openLm();
+    });
+    lm.querySelector('.lm-x').addEventListener('click',closeLm);
+    lm.addEventListener('click',function(e){if(e.target===lm)closeLm()});
+    addEventListener('keydown',function(e){if(e.key==='Escape'&&!lm.hidden)closeLm()});
+
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      err.textContent='';
+      var em=form.elements.email.value.trim();
+      var pw=form.elements.password.value;
+      if(em.toUpperCase()!=='ADMDECLAN'||!pw){
+        err.textContent='Invalid email or password.';
+        return;
+      }
+      var base=(typeof AI_URL==='string'&&AI_URL.indexOf('https://')===0)?AI_URL.replace(/\/$/,''):null;
+      if(!base){
+        err.textContent='Server connection is not configured.';
+        return;
+      }
+      sub.disabled=true;sub.textContent='Signing in...';
+      fetch(base+'/admin/summary',{headers:{'X-Admin-Key':pw}})
+        .then(function(r){
+          return r.json().catch(function(){return {}}).then(function(j){
+            if(!r.ok)throw new Error(r.status===401?'Invalid email or password.':(j.error||'Sign in failed.'));
+            try{sessionStorage.setItem('dh-admin',pw)}catch(e){}
+            location.href='admin.html';
+          });
+        })
+        .catch(function(ex){err.textContent=ex.message||'Could not sign in.'})
+        .then(function(){sub.disabled=false;sub.textContent='Sign in'});
+    });
+  }catch(e){}
+})();
